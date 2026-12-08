@@ -10,11 +10,12 @@ import RatioCuboidMode from './components/RatioCuboidMode';
 import RatioPlaneMode from './components/RatioPlaneMode';
 import EyeLevelMode from './components/EyeLevelMode';
 import SymmetryMode from './components/SymmetryMode';
+import MirrorCurveMode from './components/MirrorCurveMode';
 
 // ... (skip lines to reach the component, I'll need to use proper StartLine and EndLine)
 
 function App() {
-  const [activeTab, setActiveTab] = useState<'proliferation' | 'circle' | 'subtraction' | 'sphere' | 'sphere_contour' | 'diagonal_cube' | 'ratio_cuboid' | 'ratio_plane' | 'eye_level' | 'symmetry'>('ratio_cuboid');
+  const [activeTab, setActiveTab] = useState<'proliferation' | 'circle' | 'subtraction' | 'sphere' | 'sphere_contour' | 'diagonal_cube' | 'ratio_cuboid' | 'ratio_plane' | 'eye_level' | 'symmetry' | 'mirror_curve'>('mirror_curve');
 
   return (
     <div className="app-container" style={{ width: '100vw', height: '100dvh', position: 'relative', overflow: 'hidden' }}>
@@ -36,7 +37,7 @@ function App() {
         borderRadius: '30px'
       }}>
         <div style={{ position: 'absolute', top: '-18px', right: '0', fontSize: '10px', color: '#999' }}>
-          v:23:35
+          v:21:48
         </div>
         <button 
           className={`glass-button ${activeTab === 'proliferation' ? 'btn-primary' : 'btn-light'}`}
@@ -108,6 +109,13 @@ function App() {
         >
           対称描画
         </button>
+        <button 
+          className={`glass-button ${activeTab === 'mirror_curve' ? 'btn-primary' : 'btn-light'}`}
+          onClick={() => setActiveTab('mirror_curve')}
+          style={{ padding: '8px 12px', borderRadius: '24px', boxShadow: 'none' }}
+        >
+          鏡面曲線
+        </button>
       </header>
 
       {/* Main Content Area */}
@@ -122,6 +130,7 @@ function App() {
         {activeTab === 'ratio_plane' && <RatioPlaneMode />}
                 {activeTab === 'eye_level' && <EyeLevelMode />}
         {activeTab === 'symmetry' && <SymmetryMode />}
+        {activeTab === 'mirror_curve' && <MirrorCurveMode />}
       </div>
 
     </div>
