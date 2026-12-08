@@ -37,7 +37,7 @@ function App() {
         borderRadius: '30px'
       }}>
         <div style={{ position: 'absolute', top: '-18px', right: '0', fontSize: '10px', color: '#999' }}>
-          v:21:48
+          v:22:21
         </div>
         <button 
           className={`glass-button ${activeTab === 'proliferation' ? 'btn-primary' : 'btn-light'}`}

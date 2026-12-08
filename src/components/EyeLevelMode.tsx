@@ -58,10 +58,15 @@ export default function EyeLevelMode() {
     return saved ? saved === 'true' : true;
   });
 
+  const [showTopEdge, setShowTopEdge] = useState(() => {
+    const saved = localStorage.getItem('eyeLevelShowTopEdge');
+    return saved ? saved === 'true' : false;
+  });
+
   const sr = useRef({ 
     zoom: 1.0, isAnswerVisible: false, 
     cubeYOffset: 0, fov, hintLengthUI, eyeLineRange,
-    showFullBottomEdge, eyeLineLengthUI, isSymmetrical,
+    showFullBottomEdge, eyeLineLengthUI, isSymmetrical, showTopEdge,
     S: 6, baseZ: 12
   });
 
@@ -135,6 +140,13 @@ export default function EyeLevelMode() {
     sr.current.isSymmetrical = v;
     setIsSymmetrical(v);
     localStorage.setItem('eyeLevelIsSymmetrical', v.toString());
+    generateRandomScene(true);
+  };
+
+  const setShowTopEdgeSync = (v: boolean) => {
+    sr.current.showTopEdge = v;
+    setShowTopEdge(v);
+    localStorage.setItem('eyeLevelShowTopEdge', v.toString());
     generateRandomScene(true);
   };
 
@@ -300,6 +312,13 @@ export default function EyeLevelMode() {
       pHintLocal.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
       pHintLocal.add(allCubesGroup.position);
       addThickLine(r.targetGroup, pBot.clone().add(allCubesGroup.position), pHintLocal, refEdgeMat, 0.08);
+
+      if (sr.current.showTopEdge) {
+        const pTopHintLocal = new THREE.Vector3(-hintLength, S/2, 0);
+        pTopHintLocal.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
+        pTopHintLocal.add(allCubesGroup.position);
+        addThickLine(r.targetGroup, pTop.clone().add(allCubesGroup.position), pTopHintLocal, refEdgeMat, 0.08);
+      }
     }
 
     // The eye level mark (a short horizontal line at y=0, since camera is at y=0)
@@ -418,6 +437,10 @@ export default function EyeLevelMode() {
             </label>
           </label>
           <input type="range" min={0} max={400} value={hintLengthUI} disabled={showFullBottomEdge} onChange={e => setHintLengthUISync(Number(e.target.value))} style={{ width: '100%', marginTop: 6 }} />
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontWeight: 'normal', fontSize: 13, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showTopEdge} onChange={e => setShowTopEdgeSync(e.target.checked)} />
+            上側の線を表示
+          </label>
         </div>
         <div style={{ marginBottom: 12, fontSize: 14, fontWeight: 'bold' }}>
           <label>アイラインの長さ</label>

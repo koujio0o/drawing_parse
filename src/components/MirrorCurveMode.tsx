@@ -91,6 +91,9 @@ export default function MirrorCurveMode() {
   const drawCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const [category, setCategory] = useState<CurveCategory>(readStoredCategory);
+  const [showAxis, setShowAxis] = useState<boolean>(() =>
+    readStoredBool('mirrorCurveShowAxis', true),
+  );
   const [tiltAxis, setTiltAxis] = useState<boolean>(() =>
     readStoredBool('mirrorCurveTiltAxis', false),
   );
@@ -109,6 +112,7 @@ export default function MirrorCurveMode() {
 
   const stateRef = useRef({
     category,
+    showAxis,
     tiltAxis,
     showEndpointHints,
     showMirroredUser,
@@ -121,6 +125,7 @@ export default function MirrorCurveMode() {
   });
 
   stateRef.current.category = category;
+  stateRef.current.showAxis = showAxis;
   stateRef.current.tiltAxis = tiltAxis;
   stateRef.current.showEndpointHints = showEndpointHints;
   stateRef.current.showMirroredUser = showMirroredUser;
@@ -185,27 +190,29 @@ export default function MirrorCurveMode() {
     }
 
     // 2. Symmetry axis line
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(q.axisAngleRad);
-    const axisHalfLen = Math.max(width, height);
-    ctx.strokeStyle = 'rgba(0, 122, 255, 0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([7, 6]);
-    ctx.beginPath();
-    ctx.moveTo(0, -axisHalfLen);
-    ctx.lineTo(0, axisHalfLen);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    if (s.showAxis) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(q.axisAngleRad);
+      const axisHalfLen = Math.max(width, height);
+      ctx.strokeStyle = 'rgba(0, 122, 255, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, -axisHalfLen);
+      ctx.lineTo(0, axisHalfLen);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    // Small center cross mark
-    ctx.strokeStyle = 'rgba(0, 122, 255, 0.65)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-6, 0);
-    ctx.lineTo(6, 0);
-    ctx.stroke();
-    ctx.restore();
+      // Small center cross mark
+      ctx.strokeStyle = 'rgba(0, 122, 255, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.lineTo(6, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 3. Prompt curves (left half)
     ctx.lineCap = 'round';
@@ -414,6 +421,13 @@ export default function MirrorCurveMode() {
     startNewQuestion(nextCat, stateRef.current.tiltAxis);
   };
 
+  const handleAxisToggle = (checked: boolean) => {
+    setShowAxis(checked);
+    stateRef.current.showAxis = checked;
+    localStorage.setItem('mirrorCurveShowAxis', checked.toString());
+    renderGuide();
+  };
+
   const handleTiltToggle = (checked: boolean) => {
     setTiltAxis(checked);
     stateRef.current.tiltAxis = checked;
@@ -535,6 +549,14 @@ export default function MirrorCurveMode() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontWeight: 600 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={showAxis}
+              onChange={(e) => handleAxisToggle(e.target.checked)}
+            />
+            対称軸を表示
+          </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
             <input
               type="checkbox"
